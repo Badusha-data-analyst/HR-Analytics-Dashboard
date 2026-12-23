@@ -1,0 +1,59 @@
+DEFINE
+    MEASURE 'HR'[Total Employees] = COUNTROWS('HR')
+    MEASURE 'HR'[Attrition Count] = CALCULATE(COUNTROWS('HR'), 'HR'[Attrition] = "Yes")
+    MEASURE 'HR'[Attrition Rate] = DIVIDE([Attrition Count], [Total Employees], 0)
+    MEASURE 'HR'[Avg Monthly Income] = AVERAGE('HR'[MonthlyIncome])
+    MEASURE 'HR'[Employees Stayed] = CALCULATE(COUNTROWS('HR'), 'HR'[Attrition] = "No")
+    MEASURE 'HR'[Avg Income Stayed] = CALCULATE(AVERAGE('HR'[MonthlyIncome]), 'HR'[Attrition] = "No")
+    MEASURE 'HR'[Avg Income Left] = CALCULATE(AVERAGE('HR'[MonthlyIncome]), 'HR'[Attrition] = "Yes")
+    MEASURE 'HR'[Avg Income Gap (Stayed minus Left)] = IF(
+        ISBLANK([Avg Income Stayed]) || ISBLANK([Avg Income Left]),
+        BLANK(),
+        [Avg Income Stayed] - [Avg Income Left]
+    )
+    MEASURE 'HR'[Median Income Stayed] = CALCULATE(MEDIAN('HR'[MonthlyIncome]), 'HR'[Attrition] = "No")
+    MEASURE 'HR'[Median Income Left] = CALCULATE(MEDIAN('HR'[MonthlyIncome]), 'HR'[Attrition] = "Yes")
+    MEASURE 'HR'[Sample Size Flag] = IF([Total Employees] < 30, "Low n (<30)", "OK")
+
+EVALUATE
+    SUMMARIZECOLUMNS(
+        "Total Employees", [Total Employees],
+        "Attrition Count", [Attrition Count],
+        "Attrition Rate", [Attrition Rate],
+        "Avg Monthly Income", [Avg Monthly Income],
+        "Employees Stayed", [Employees Stayed],
+        "Avg Income Stayed", [Avg Income Stayed],
+        "Avg Income Left", [Avg Income Left],
+        "Avg Income Gap (Stayed minus Left)", [Avg Income Gap (Stayed minus Left)],
+        "Median Income Stayed", [Median Income Stayed],
+        "Median Income Left", [Median Income Left],
+        "Sample Size Flag", [Sample Size Flag]
+    )
+
+// Calculated columns (documentation; not part of the query above)
+
+Attrition Status = IF(HR[Attrition] = "Yes", "Left", "Stayed")
+
+Age_Band_Sort =
+SWITCH(TRUE(), HR[Age] < 25, 1, HR[Age] <= 34, 2, HR[Age] <= 44, 3, HR[Age] <= 54, 4, 5)
+
+JobSatisfaction_Label =
+SWITCH(HR[JobSatisfaction], 1, "Low", 2, "Medium", 3, "High", 4, "Very High")
+
+WorkLifeBalance_Label =
+SWITCH(HR[WorkLifeBalance], 1, "Bad", 2, "Good", 3, "Better", 4, "Best")
+
+Tenure_Band_Sort =
+SWITCH(TRUE(),
+ 'HR'[YearsAtCompany] < 2, 1,
+ 'HR'[YearsAtCompany] <= 4, 2,
+ 'HR'[YearsAtCompany] <= 9, 3,
+ 4)
+
+Business Travel Clean =
+SWITCH(
+    HR[BusinessTravel],
+    "Travel_Frequently", "Travel Frequently",
+    "Travel_Rarely", "Travel Rarely",
+    HR[BusinessTravel]
+)
