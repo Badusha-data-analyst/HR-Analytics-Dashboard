@@ -87,4 +87,11 @@ To open the project, you need Excel 365 and Power BI Desktop.
 
 [IBM HR Analytics Employee Attrition & Performance](https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset) on Kaggle.
 
-License: see the License section on the Kaggle page.
+License: see the License section on the Kaggle page.License: Database under the [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/), contents under the [Database Contents License (DbCL) v1.0](https://opendatacommons.org/licenses/dbcl/1-0/).
+
+
+
+
+
+
+
